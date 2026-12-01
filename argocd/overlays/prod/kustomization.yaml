@@ -21,3 +21,10 @@ resources:
   - apps/renovate.yaml
   - apps/trilium.yaml
   - apps/linkwarden.yaml
+labels:
+  - pairs:
+      vixens.io/domain: perso
+      vixens.io/declared-by: perso
+      vixens.io/workload-source: vixens-perso
+    includeSelectors: false
+    includeTemplates: false

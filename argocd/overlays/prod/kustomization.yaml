@@ -21,6 +21,8 @@ resources:
   - apps/renovate.yaml
   - apps/trilium.yaml
   - apps/linkwarden.yaml
+  - apps/sure-database.yaml
+  - apps/sure.yaml
 labels:
   - pairs:
       vixens.io/domain: perso

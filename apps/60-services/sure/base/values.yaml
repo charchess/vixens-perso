@@ -65,6 +65,16 @@ migrations:
 
 web:
   replicas: 1
+  # The init container is the single migration authority.  Calling `rails server`
+  # would make the image entrypoint run db:prepare a second time on every Pod
+  # boot, exceeding the startup-probe window before Puma can bind its listener.
+  # Run Puma directly after the successful migration gate.
+  args:
+    - bundle
+    - exec
+    - puma
+    - -C
+    - config/puma.rb
   resources:
     requests:
       cpu: 100m

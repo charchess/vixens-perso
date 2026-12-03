@@ -1,0 +1,33 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sure
+  namespace: finance
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Finance
+    gethomepage.dev/name: Sure
+    gethomepage.dev/icon: mdi-finance
+    gethomepage.dev/description: Personal finance
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sure.truxonline.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: sure
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - sure.truxonline.com
+      secretName: sure-tls

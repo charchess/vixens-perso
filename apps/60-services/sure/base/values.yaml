@@ -1,0 +1,109 @@
+---
+# Official Sure chart, pinned to its published stable release.
+fullnameOverride: sure
+image:
+  repository: ghcr.io/we-promise/sure
+  tag: 2026.11.30
+  pullPolicy: IfNotPresent
+
+# Sure consumes only the shared CNPG database and the colocated standalone Valkey.
+# It must not install its own CNPG cluster, Redis operator, or Redis instance.
+cnpg:
+  enabled: false
+  cluster:
+    enabled: false
+redisOperator:
+  enabled: false
+  managed:
+    enabled: false
+redisSimple:
+  enabled: false
+
+rails:
+  env: production
+  existingSecret: sure-secrets
+  secret:
+    enabled: false
+  settings:
+    SELF_HOSTED: "true"
+    ONBOARDING_STATE: "open"
+    AI_DEBUG_MODE: "false"
+  extraEnvVars:
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          name: sure-secrets
+          key: DATABASE_URL
+    - name: REDIS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: sure-secrets
+          key: REDIS_PASSWORD
+    - name: REDIS_URL
+      value: redis://:$(REDIS_PASSWORD)@sure-valkey.finance.svc.cluster.local:6379/0
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+
+# A pre-install Helm hook cannot safely wait for the ExternalSecret on a
+# Kustomize/Argo rendering path. The web init container waits for CNPG, then
+# runs migrations before the web process is started.
+migrations:
+  strategy: initContainer
+  initContainer:
+    enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+web:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  podAnnotations:
+    vixens.io/backup-profile: relaxed
+    vixens.io/no-long-connections: "true"
+    vixens.io/vpa.max-memory: "768Mi"
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+worker:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  podAnnotations:
+    vixens.io/backup-profile: relaxed
+    vixens.io/vpa.max-memory: "768Mi"
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]

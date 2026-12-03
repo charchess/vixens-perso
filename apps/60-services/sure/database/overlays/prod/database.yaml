@@ -1,0 +1,49 @@
+---
+# Sure owns its tenant in the shared service; Infra owns only postgresql-shared.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: sure
+  namespace: databases
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: sure
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: postgresql-shared
+  name: sure
+  comment: Sure application role
+  login: true
+  inherit: true
+  superuser: false
+  createdb: false
+  createrole: false
+  replication: false
+  bypassrls: false
+  connectionLimit: -1
+  ensure: present
+  passwordSecret:
+    name: sure-postgresql-cnpg
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sure
+  namespace: databases
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: sure
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: postgresql-shared
+  name: sure
+  owner: sure
+  ensure: present
+  databaseReclaimPolicy: retain

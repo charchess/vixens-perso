@@ -71,6 +71,11 @@ jobs:
       - uses: imranismail/setup-kustomize@v2
         with:
           kustomize-version: '5.5.0'
+      # Kustomize 5.5 invokes the Helm 3 client-version flag (`helm version -c`).
+      # GitHub's unpinned runner Helm can be v4, which rejects that flag.
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
       - name: Render every declared Kustomization
         run: |
           mapfile -d '' dirs < <(find . -type f -name kustomization.yaml -printf '%h\0' | sort -zu)

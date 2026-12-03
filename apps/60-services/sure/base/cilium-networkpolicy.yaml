@@ -1,0 +1,79 @@
+---
+# Sure web and worker may reach only their shared CNPG database, their dedicated
+# Valkey, DNS, and HTTPS endpoints needed for financial-provider integrations.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sure
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: sure
+      app.kubernetes.io/instance: sure
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: traefik
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - fromEntities:
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: databases
+            cnpg.io/cluster: postgresql-shared
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: finance
+            app.kubernetes.io/name: sure-valkey
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Standalone Valkey serves the Sure pair only. It has no external egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sure-valkey
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: sure-valkey
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: finance
+            app.kubernetes.io/name: sure
+            app.kubernetes.io/instance: sure
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

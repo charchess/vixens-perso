@@ -72,6 +72,8 @@ web:
     limits:
       memory: 768Mi
   podAnnotations:
+    # Recreate the Pod when ESO updates sure-secrets; secret values stay in OpenBao.
+    reloader.stakater.com/auto: "true"
     vixens.io/backup-profile: relaxed
     vixens.io/no-long-connections: "true"
     vixens.io/vpa.max-memory: "768Mi"
@@ -89,6 +91,8 @@ worker:
     limits:
       memory: 768Mi
   podAnnotations:
+    # Recreate the Pod when ESO updates sure-secrets; secret values stay in OpenBao.
+    reloader.stakater.com/auto: "true"
     vixens.io/backup-profile: relaxed
     vixens.io/vpa.max-memory: "768Mi"
   tolerations:

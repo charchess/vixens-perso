@@ -65,16 +65,19 @@ migrations:
 
 web:
   replicas: 1
-  # The init container is the single migration authority.  Calling `rails server`
-  # would make the image entrypoint run db:prepare a second time on every Pod
-  # boot, exceeding the startup-probe window before Puma can bind its listener.
-  # Run Puma directly after the successful migration gate.
+  # The init container is the migration authority. Run Puma directly after
+  # its successful gate so the image entrypoint does not repeat db:prepare.
   args:
     - bundle
     - exec
     - puma
     - -C
     - config/puma.rb
+  # Production eager loading has been observed to exceed the chart default of
+  # 150 seconds. Preserve a bounded six-minute startup window before Kubelet
+  # evaluates the /up listener; normal readiness/liveness probes are unchanged.
+  startupProbe:
+    failureThreshold: 72
   resources:
     requests:
       cpu: 100m

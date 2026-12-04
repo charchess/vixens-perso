@@ -78,6 +78,13 @@ web:
   # evaluates the /up listener; normal readiness/liveness probes are unchanged.
   startupProbe:
     failureThreshold: 72
+  extraVolumes:
+    - name: storage
+      persistentVolumeClaim:
+        claimName: sure-storage
+  extraVolumeMounts:
+    - name: storage
+      mountPath: /rails/storage
   resources:
     requests:
       cpu: 100m
@@ -97,6 +104,13 @@ web:
 
 worker:
   replicas: 1
+  extraVolumes:
+    - name: storage
+      persistentVolumeClaim:
+        claimName: sure-storage
+  extraVolumeMounts:
+    - name: storage
+      mountPath: /rails/storage
   resources:
     requests:
       cpu: 100m

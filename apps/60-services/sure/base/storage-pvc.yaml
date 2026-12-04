@@ -1,0 +1,16 @@
+---
+# Durable shared Active Storage backing for the web and worker Pods.
+# Retain preserves imported personal documents independently of workload lifecycle.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sure-storage
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: storage-rwx-retain
+  resources:
+    requests:
+      storage: 1Gi

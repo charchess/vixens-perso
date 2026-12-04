@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: finance
 resources:
+  - storage-pvc.yaml
   - valkey-pvc.yaml
   - valkey-deployment.yaml
   - valkey-service.yaml

@@ -97,6 +97,12 @@ spec:
               ensure_file sensors.yaml "[]"
               ensure_file utility_meters.yaml "{}"
               ensure_file mediaplayer.yaml "[]"
+              # The filesystem-created lost+found directory can remain root:root
+              # 0700 after restore. HA's backup manager must traverse it as 1000.
+              if [ -d /config/lost+found ]; then
+                chgrp 1000 /config/lost+found
+                chmod 0750 /config/lost+found
+              fi
               if [ ! -d /config/python_scripts ]; then
                 mkdir -p /config/python_scripts
                 chown 1000:1000 /config/python_scripts

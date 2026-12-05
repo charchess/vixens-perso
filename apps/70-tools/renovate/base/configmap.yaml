@@ -10,7 +10,8 @@ data:
       "gitAuthor": "Renovate Bot <renovate@vixens.local>",
       "onboarding": false,
       "requireConfig": "optional",
-      "repositories": ["charchess/vixens"],
+      "autodiscover": true,
+      "autodiscoverFilter": ["charchess/vixens-*"],
       "baseBranches": ["main"],
       "schedule": ["at any time"]
     }

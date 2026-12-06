@@ -14,11 +14,30 @@ data:
       "autodiscoverFilter": ["charchess/vixens-*"],
       "baseBranches": ["main"],
       "schedule": ["at any time"],
+      "customManagers": [
+        {
+          "customType": "regex",
+          "description": "Track the declared Home Assistant Core image",
+          "managerFilePatterns": ["/^apps\\/10-home\\/homeassistant\\/base\\/deployment\\.yaml$/"],
+          "matchStrings": ["image:\\s*(?<depName>ghcr\\.io/home-assistant/home-assistant):(?<currentValue>[^\\s#]+)"],
+          "datasourceTemplate": "docker",
+          "versioningTemplate": "semver"
+        }
+      ],
       "packageRules": [
         {
           "description": "Automerge non-major GitHub Actions updates after required CI",
           "matchManagers": ["github-actions"],
           "matchUpdateTypes": ["digest", "patch", "minor", "pin"],
+          "automerge": true,
+          "automergeType": "pr",
+          "platformAutomerge": true
+        },
+        {
+          "description": "Automerge non-major Home Assistant Core updates after required CI",
+          "matchManagers": ["custom.regex"],
+          "matchPackageNames": ["ghcr.io/home-assistant/home-assistant"],
+          "matchUpdateTypes": ["patch", "minor"],
           "automerge": true,
           "automergeType": "pr",
           "platformAutomerge": true

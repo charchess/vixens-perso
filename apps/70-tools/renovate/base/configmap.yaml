@@ -13,5 +13,15 @@ data:
       "autodiscover": true,
       "autodiscoverFilter": ["charchess/vixens-*"],
       "baseBranches": ["main"],
-      "schedule": ["at any time"]
+      "schedule": ["at any time"],
+      "packageRules": [
+        {
+          "description": "Automerge non-major GitHub Actions updates after required CI",
+          "matchManagers": ["github-actions"],
+          "matchUpdateTypes": ["digest", "patch", "minor", "pin"],
+          "automerge": true,
+          "automergeType": "pr",
+          "platformAutomerge": true
+        }
+      ]
     }

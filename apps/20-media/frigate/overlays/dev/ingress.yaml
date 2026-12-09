@@ -12,7 +12,7 @@ metadata:
     gethomepage.dev/icon: frigate.png
     gethomepage.dev/group: Security
 spec:
-  ingressClassName: traefik
+  ingressClassName: core-traefik
   rules:
     - host: frigate.dev.truxonline.com
       http:

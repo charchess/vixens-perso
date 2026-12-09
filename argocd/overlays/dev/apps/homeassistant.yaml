@@ -12,7 +12,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/charchess/vixens-perso.git
-    targetRevision: 50d5b1a70f2448bcbbfb487efbfe957792297aa5
+    targetRevision: main
     path: apps/10-home/homeassistant/overlays/dev
   destination:
     server: https://kubernetes.default.svc

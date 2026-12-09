@@ -15,7 +15,9 @@ patches:
     patch: |-
       - op: replace
         path: /spec/storageClassName
-        value: storage-rwo-xfs-retain
+        # Dev uses the canonical local-path RWO retain contract; the production
+        # XFS class is not part of the disposable Talos dev substrate.
+        value: storage-rwo-retain
   - target:
       kind: Deployment
       name: homeassistant

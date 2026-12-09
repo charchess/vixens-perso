@@ -64,6 +64,19 @@ spec:
                 cp /tmp/ha-config/configuration.yaml /config/configuration.yaml
                 chown 1000:1000 /config/configuration.yaml
               fi
+              # Existing retained configs predate the Git-managed proxy stanza.
+              # Add it once without replacing user automations or integrations.
+              if ! grep -q '^[[:space:]]*http:' /config/configuration.yaml; then
+                cat >> /config/configuration.yaml <<'EOF'
+
+              http:
+                use_x_forwarded_for: true
+                trusted_proxies:
+                  - 10.0.0.0/8
+                  - 172.16.0.0/12
+                  - 192.168.0.0/16
+              EOF
+              fi
               echo "Normalizing trusted proxy ranges for UMI/K3s/Traefik access..."
               awk '
                 /^[[:space:]]*trusted_proxies:/ {

@@ -14,7 +14,7 @@ metadata:
     gethomepage.dev/icon: mealie.svg
     gethomepage.dev/description: Recipe manager
 spec:
-  ingressClassName: traefik
+  ingressClassName: core-traefik
   rules:
     - host: mealie.dev.truxonline.com
       http:

@@ -12,7 +12,7 @@ metadata:
     gethomepage.dev/group: Media
     traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
 spec:
-  ingressClassName: traefik
+  ingressClassName: core-traefik
   rules:
     - host: radarr.dev.truxonline.com
       http:

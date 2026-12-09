@@ -1,0 +1,8 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: emqx
+  labels:
+    vixens.io/domain: perso
+    vixens.io/workload: emqx

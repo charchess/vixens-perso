@@ -10,6 +10,7 @@ resources:
   - apps/frigate.yaml
   - apps/homeassistant.yaml
   - apps/mealie.yaml
+  - apps/emqx.yaml
 labels:
   - pairs:
       vixens.io/domain: perso

@@ -26,6 +26,15 @@ data:
       allowlist_external_urls:
         - "https://homeassistant.truxonline.com/local/"
 
+    # Traefik is the sole HTTP reverse proxy. Honor forwarded client headers
+    # only from private cluster/LAN networks, never from public addresses.
+    http:
+      use_x_forwarded_for: true
+      trusted_proxies:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+
     # Text to speech
     tts:
       - platform: google_translate

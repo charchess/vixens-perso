@@ -1,0 +1,32 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: emqx-dashboard
+  namespace: emqx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Messaging
+    gethomepage.dev/name: EMQX Dev
+    gethomepage.dev/icon: emqx.png
+spec:
+  ingressClassName: core-traefik
+  rules:
+    - host: emqx.dev.truxonline.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: emqx
+                port:
+                  name: dashboard
+  tls:
+    - secretName: emqx-dashboard-tls-dev
+      hosts:
+        - emqx.dev.truxonline.com

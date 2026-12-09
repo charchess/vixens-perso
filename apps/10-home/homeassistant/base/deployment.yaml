@@ -87,6 +87,29 @@ spec:
               mv /config/configuration.yaml.tmp /config/configuration.yaml
               rm /config/configuration.yaml.without-http
               chown 1000:1000 /config/configuration.yaml
+              # HA 2026 migrates HTTP settings to .storage/http once, then
+              # ignores YAML. Dev initially booted before proxy config existed;
+              # reset only that untouched default store to trigger migration.
+              if [ "${HOMEASSISTANT_FORCE_HTTP_YAML_MIGRATION:-false}" = "true" ] \
+                && [ -f /config/.storage/http ] \
+                && python3 - /config/.storage/http <<'PY'
+              import json
+              import sys
+              try:
+                  store = json.load(open(sys.argv[1]))["data"]
+                  stable = store["stable"]
+                  stale_default = (
+                      store.get("yaml_migration_done") is True
+                      and stable.get("use_x_forwarded_for") is not True
+                      and not stable.get("trusted_proxies")
+                  )
+              except (OSError, KeyError, TypeError, ValueError):
+                  stale_default = False
+              raise SystemExit(0 if stale_default else 1)
+              PY
+              then
+                rm /config/.storage/http
+              fi
               ensure_file() {
                 path="$1"
                 content="$2"

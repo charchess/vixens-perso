@@ -41,6 +41,11 @@ patches:
       - op: replace
         path: /spec/template/spec/initContainers/0/image
         value: "python:3.14.6-alpine"
+      - op: add
+        path: /spec/template/spec/initContainers/0/env
+        value:
+          - name: HOMEASSISTANT_FORCE_HTTP_YAML_MIGRATION
+            value: "true"
       - op: replace
         path: /spec/template/spec/volumes/1
         value:

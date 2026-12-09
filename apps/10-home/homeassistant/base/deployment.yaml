@@ -64,34 +64,28 @@ spec:
                 cp /tmp/ha-config/configuration.yaml /config/configuration.yaml
                 chown 1000:1000 /config/configuration.yaml
               fi
-              # Existing retained configs predate the Git-managed proxy stanza.
-              # Add it once without replacing user automations or integrations.
-              if ! grep -q '^[[:space:]]*http:' /config/configuration.yaml; then
-                cat >> /config/configuration.yaml <<'EOF'
-
-              http:
-                use_x_forwarded_for: true
-                trusted_proxies:
-                  - 10.0.0.0/8
-                  - 172.16.0.0/12
-                  - 192.168.0.0/16
-              EOF
-              fi
-              echo "Normalizing trusted proxy ranges for UMI/K3s/Traefik access..."
+              # Keep a single HTTP stanza before default_config. Home Assistant
+              # initializes default integrations in YAML order; when http came
+              # after default_config, the proxy settings were ignored at runtime.
               awk '
-                /^[[:space:]]*trusted_proxies:/ {
-                  print;
+                /^http:[[:space:]]*$/ { in_http=1; next }
+                in_http && /^[^[:space:]]/ { in_http=0 }
+                !in_http { print }
+              ' /config/configuration.yaml > /config/configuration.yaml.without-http
+              awk '
+                /^default_config:/ && !inserted {
+                  print "http:";
+                  print "  use_x_forwarded_for: true";
+                  print "  trusted_proxies:";
                   print "    - 10.0.0.0/8";
-                  print "    - 192.168.0.0/16";
                   print "    - 172.16.0.0/12";
-                  in_tp=1;
-                  next;
+                  print "    - 192.168.0.0/16";
+                  inserted=1;
                 }
-                in_tp && /^[[:space:]]*-[[:space:]]/ { next; }
-                in_tp && /^[[:space:]]*server_port:/ { in_tp=0; print; next; }
-                { print; }
-              ' /config/configuration.yaml > /config/configuration.yaml.tmp
+                { print }
+              ' /config/configuration.yaml.without-http > /config/configuration.yaml.tmp
               mv /config/configuration.yaml.tmp /config/configuration.yaml
+              rm /config/configuration.yaml.without-http
               chown 1000:1000 /config/configuration.yaml
               ensure_file() {
                 path="$1"

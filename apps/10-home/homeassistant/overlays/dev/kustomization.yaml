@@ -18,6 +18,11 @@ patches:
         # Dev uses the canonical local-path RWO retain contract; the production
         # XFS class is not part of the disposable Talos dev substrate.
         value: storage-rwo-retain
+      # local-path uses WaitForFirstConsumer. The PVC must share the consumer's
+      # wave, otherwise Argo waits for Bound before creating the scheduler input.
+      - op: replace
+        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+        value: "10"
   - target:
       kind: Deployment
       name: homeassistant

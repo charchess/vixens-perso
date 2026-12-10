@@ -1,0 +1,14 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: emqx
+resources:
+  - ../../base
+  - emqx-data-pvc.yaml
+  - emqx-dashboard-external-secret.yaml
+  - emqx-mqtt-users-external-secret.yaml
+  - emqx-configmap.yaml
+  - emqx-dashboard-ingress.yaml
+  - emqx-mqtt-ingressroute.yaml
+patches:
+  - path: statefulset-prod-patch.yaml

@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: emqx
-          image: emqx/emqx:5.8.5
+          image: emqx/emqx:5.10.6
           imagePullPolicy: IfNotPresent
           ports:
             - name: mqtt

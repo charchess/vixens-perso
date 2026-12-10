@@ -59,12 +59,3 @@ spec:
               readOnly: true
             - name: emqx-bootstrap
               mountPath: /bootstrap
-      volumes:
-        - name: emqx-data
-          persistentVolumeClaim:
-            claimName: emqx-data
-        - name: emqx-config
-          configMap:
-            name: emqx-config
-        - name: emqx-bootstrap
-          emptyDir: {}

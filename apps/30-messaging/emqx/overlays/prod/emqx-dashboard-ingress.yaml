@@ -16,7 +16,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
     traefik.ingress.kubernetes.io/router.tls: "true"
 spec:
-  ingressClassName: core-traefik
+  ingressClassName: traefik
   rules:
     - host: mqtt.truxonline.com
       http:

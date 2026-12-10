@@ -1,6 +1,6 @@
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: emqx
   labels:
@@ -8,6 +8,7 @@ metadata:
     app.kubernetes.io/component: mqtt-broker
     vixens.io/domain: perso
 spec:
+  serviceName: emqx
   replicas: 1
   selector:
     matchLabels:
@@ -33,6 +34,13 @@ spec:
         - name: emqx
           image: emqx/emqx:5.10.6
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           ports:
             - name: mqtt
               containerPort: 1883
@@ -62,7 +70,6 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 6
           volumeMounts:
-            # Disposable test broker: no retained messages, sessions, or user data.
             - name: emqx-data
               mountPath: /opt/emqx/data
       volumes:

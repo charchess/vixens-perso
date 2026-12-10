@@ -1,0 +1,70 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: emqx
+spec:
+  template:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+      labels:
+        vixens.io/sizing.emqx: V-small
+        vixens.io/backup-profile: "relaxed"
+    spec:
+      initContainers:
+        - name: bootstrap-mqtt-users
+          image: busybox:1.37.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          command: ["sh", "-ec"]
+          args:
+            - |
+              umask 077
+              printf 'user_id,password,is_superuser\n' > /bootstrap/auth-built-in-db-bootstrap.csv
+              printf '%s' "$MQTT_USERS" | tr ',' '\n' | while IFS= read -r pair; do
+                username=${pair%%:*}
+                password=${pair#*:}
+                test -n "$username"
+                test "$password" != "$pair"
+                printf '%s,%s,false\n' "$username" "$password" >> /bootstrap/auth-built-in-db-bootstrap.csv
+              done
+          env:
+            - name: MQTT_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: emqx-mqtt-users
+                  key: MQTT_USERS
+          volumeMounts:
+            - name: emqx-bootstrap
+              mountPath: /bootstrap
+      containers:
+        - name: emqx
+          env:
+            - name: EMQX_DASHBOARD__DEFAULT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: emqx-dashboard-bootstrap
+                  key: DASHBOARD_PASSWORD
+          volumeMounts:
+            - name: emqx-config
+              mountPath: /opt/emqx/etc/base.hocon
+              subPath: base.hocon
+              readOnly: true
+            - name: emqx-bootstrap
+              mountPath: /bootstrap
+      volumes:
+        - name: emqx-data
+          persistentVolumeClaim:
+            claimName: emqx-data
+        - name: emqx-config
+          configMap:
+            name: emqx-config
+        - name: emqx-bootstrap
+          emptyDir: {}

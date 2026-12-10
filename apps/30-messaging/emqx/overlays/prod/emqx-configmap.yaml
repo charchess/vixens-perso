@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: emqx-config
+  labels:
+    app.kubernetes.io/name: emqx
+data:
+  base.hocon: |
+    authentication = [
+      {
+        enable = true
+        backend = "built_in_database"
+        mechanism = "password_based"
+        user_id_type = "username"
+        password_hash_algorithm {
+          name = "sha256"
+          salt_position = "suffix"
+        }
+        bootstrap_file = "/bootstrap/auth-built-in-db-bootstrap.csv"
+        bootstrap_type = "plain"
+      }
+    ]

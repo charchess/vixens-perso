@@ -9,7 +9,6 @@ resources:
   - emqx-mqtt-users-external-secret.yaml
   - emqx-configmap.yaml
   - emqx-dashboard-ingress.yaml
-  - emqx-mqtt-ingressroute.yaml
 patches:
   - path: statefulset-prod-patch.yaml
   - target:

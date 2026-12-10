@@ -28,19 +28,20 @@ spec:
             - |
               umask 077
               printf 'user_id,password,is_superuser\n' > /bootstrap/auth-built-in-db-bootstrap.csv
-              printf '%s' "$MQTT_USERS" | tr ',' '\n' | while IFS= read -r pair; do
-                username=${pair%%:*}
-                password=${pair#*:}
-                test -n "$username"
-                test "$password" != "$pair"
-                printf '%s,%s,false\n' "$username" "$password" >> /bootstrap/auth-built-in-db-bootstrap.csv
-              done
+              test -n "$MQTT_USERNAME"
+              test -n "$MQTT_PASSWORD"
+              printf '%s,%s,false\n' "$MQTT_USERNAME" "$MQTT_PASSWORD" > /bootstrap/auth-built-in-db-bootstrap.csv
           env:
-            - name: MQTT_USERS
+            - name: MQTT_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: emqx-mqtt-users
-                  key: MQTT_USERS
+                  key: username
+            - name: MQTT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: emqx-mqtt-users
+                  key: password
           volumeMounts:
             - name: emqx-bootstrap
               mountPath: /bootstrap

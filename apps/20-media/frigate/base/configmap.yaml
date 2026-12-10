@@ -10,7 +10,7 @@ data:
       enabled: false
 
     mqtt:
-      host: mosquitto.mosquitto.svc.cluster.local
+      host: emqx.emqx.svc.cluster.local
       port: 1883
       # user: {FRIGATE_MQTT_USER}
       # password: {FRIGATE_MQTT_PASSWORD}

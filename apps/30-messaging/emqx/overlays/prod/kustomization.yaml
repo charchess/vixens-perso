@@ -12,3 +12,20 @@ resources:
   - emqx-mqtt-ingressroute.yaml
 patches:
   - path: statefulset-prod-patch.yaml
+  - target:
+      group: apps
+      version: v1
+      kind: StatefulSet
+      name: emqx
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/volumes
+        value:
+          - name: emqx-data
+            persistentVolumeClaim:
+              claimName: emqx-data
+          - name: emqx-config
+            configMap:
+              name: emqx-config
+          - name: emqx-bootstrap
+            emptyDir: {}

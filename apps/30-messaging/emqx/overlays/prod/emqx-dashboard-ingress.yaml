@@ -6,6 +6,11 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     external-dns.alpha.kubernetes.io/hostname: mqtt.truxonline.com
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Messaging
+    gethomepage.dev/name: EMQX
+    gethomepage.dev/icon: emqx.png
+    vixens.io/nossoneeded: "true"
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
     traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
     traefik.ingress.kubernetes.io/router.tls: "true"

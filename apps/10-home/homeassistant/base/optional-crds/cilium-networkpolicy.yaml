@@ -26,10 +26,10 @@ spec:
             - port: "8123"
               protocol: TCP
   egress:
-    # HA → Mosquitto (MQTT broker)
+    # HA → EMQX (MQTT broker)
     - toEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: mosquitto
+            io.kubernetes.pod.namespace: emqx
       toPorts:
         - ports:
             - port: "1883"

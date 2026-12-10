@@ -10,7 +10,6 @@ resources:
   - apps/lidarr.yaml
   - apps/homeassistant.yaml
   - apps/emqx.yaml
-  - apps/mosquitto.yaml
   - apps/music-assistant.yaml
   - apps/pyload.yaml
   - apps/adguard-home.yaml

@@ -75,7 +75,7 @@ jobs:
       # GitHub's unpinned runner Helm can be v4, which rejects that flag.
       - uses: azure/setup-helm@v4
         with:
-          version: v3.22.2
+          version: v4.3.3
       - name: Render every declared Kustomization
         run: |
           mapfile -d '' dirs < <(find . -type f -name kustomization.yaml -printf '%h\0' | sort -zu)

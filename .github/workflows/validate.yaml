@@ -73,7 +73,7 @@ jobs:
           kustomize-version: '5.5.0'
       # Kustomize 5.5 invokes the Helm 3 client-version flag (`helm version -c`).
       # GitHub's unpinned runner Helm can be v4, which rejects that flag.
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
         with:
           version: v3.22.2
       - name: Render every declared Kustomization

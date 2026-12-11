@@ -13,7 +13,7 @@ helmCharts:
     releaseName: sure
     namespace: finance
     repo: https://we-promise.github.io/sure
-    version: 2026.11.30
+    version: 2026.12.9
     skipTests: true
     valuesFile: values.yaml
 components:

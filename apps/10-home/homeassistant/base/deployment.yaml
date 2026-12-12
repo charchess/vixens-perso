@@ -64,51 +64,23 @@ spec:
                 cp /tmp/ha-config/configuration.yaml /config/configuration.yaml
                 chown 1000:1000 /config/configuration.yaml
               fi
-              # Keep a single HTTP stanza before default_config. Home Assistant
-              # initializes default integrations in YAML order; when http came
-              # after default_config, the proxy settings were ignored at runtime.
-              awk '
-                /^http:[[:space:]]*$/ { in_http=1; next }
-                in_http && /^[^[:space:]]/ { in_http=0 }
-                !in_http { print }
-              ' /config/configuration.yaml > /config/configuration.yaml.without-http
-              awk '
-                /^default_config:/ && !inserted {
-                  print "http:";
-                  print "  use_x_forwarded_for: true";
-                  print "  trusted_proxies:";
-                  print "    - 10.0.0.0/8";
-                  print "    - 172.16.0.0/12";
-                  print "    - 192.168.0.0/16";
-                  inserted=1;
-                }
-                { print }
-              ' /config/configuration.yaml.without-http > /config/configuration.yaml.tmp
-              mv /config/configuration.yaml.tmp /config/configuration.yaml
-              rm /config/configuration.yaml.without-http
-              chown 1000:1000 /config/configuration.yaml
-              # HA 2026 migrates HTTP settings to .storage/http once, then
-              # ignores YAML. Dev initially booted before proxy config existed;
-              # reset only that untouched default store to trigger migration.
-              if [ "${HOMEASSISTANT_FORCE_HTTP_YAML_MIGRATION:-false}" = "true" ] \
-                && [ -f /config/.storage/http ] \
-                && python3 - /config/.storage/http <<'PY'
-              import json
-              import sys
-              try:
-                  store = json.load(open(sys.argv[1]))["data"]
-                  stable = store["stable"]
-                  stale_default = (
-                      store.get("yaml_migration_done") is True
-                      and stable.get("use_x_forwarded_for") is not True
-                      and not stable.get("trusted_proxies")
-                  )
-              except (OSError, KeyError, TypeError, ValueError):
-                  stale_default = False
-              raise SystemExit(0 if stale_default else 1)
-              PY
+              # HTTP server settings are UI-owned since Home Assistant 2026.8.
+              # Remove the retired YAML stanza only after the UI storage proves
+              # that the trusted-proxy settings were migrated successfully.
+              if [ -f /config/.storage/http ] \
+                && grep -Eq '"yaml_migration_done"[[:space:]]*:[[:space:]]*true' /config/.storage/http \
+                && grep -Eq '"use_x_forwarded_for"[[:space:]]*:[[:space:]]*true' /config/.storage/http \
+                && grep -q '10.0.0.0/8' /config/.storage/http \
+                && grep -q '172.16.0.0/12' /config/.storage/http \
+                && grep -q '192.168.0.0/16' /config/.storage/http
               then
-                rm /config/.storage/http
+                awk '
+                  /^http:[[:space:]]*$/ { in_http=1; next }
+                  in_http && /^[^[:space:]]/ { in_http=0 }
+                  !in_http { print }
+                ' /config/configuration.yaml > /config/configuration.yaml.without-http
+                mv /config/configuration.yaml.without-http /config/configuration.yaml
+                chown 1000:1000 /config/configuration.yaml
               fi
               ensure_file() {
                 path="$1"

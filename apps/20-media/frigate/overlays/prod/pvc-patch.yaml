@@ -15,6 +15,10 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: frigate-cache-pvc
+  annotations:
+    # WaitForFirstConsumer must share the Deployment's wave: Argo otherwise
+    # waits for a PVC whose consumer has not been created yet.
+    argocd.argoproj.io/sync-wave: "7"
 spec:
   storageClassName: storage-rwo-xfs-retain
   resources:

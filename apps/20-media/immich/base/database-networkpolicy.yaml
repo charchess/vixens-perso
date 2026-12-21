@@ -14,7 +14,13 @@ spec:
   ingress:
     # Immich server → PostgreSQL primary through the CNPG rw Service.
     - from:
-        - podSelector:
+        # Cilium's identity compiler requires the namespace label alongside
+        # the workload selector; a same-namespace podSelector alone is not
+        # sufficient for this cross-controller CNPG endpoint identity.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: immich
+          podSelector:
             matchLabels:
               app.kubernetes.io/name: server
               app.kubernetes.io/instance: immich

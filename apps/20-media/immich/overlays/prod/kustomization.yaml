@@ -7,3 +7,14 @@ resources:
 components:
   - ../../../../_shared/components/sync-wave/wave-11
   - ../../../../_shared/components/revision-history-limit
+# CSI uses WaitForFirstConsumer: the cache claim must share the workload wave,
+# otherwise Argo waits for Bound before it creates the consuming Deployment.
+patchesJson6902:
+  - target:
+      version: v1
+      kind: PersistentVolumeClaim
+      name: immich-machine-learning
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+        value: "11"

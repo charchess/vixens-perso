@@ -26,7 +26,11 @@ valkey:
               drop:
                 - ALL
               add:
+                # Valkey’s entrypoint initializes /data, then calls setpriv
+                # to drop to its unprivileged service UID/GID before serving.
                 - CHOWN
+                - SETUID
+                - SETGID
           resources:
             requests:
               cpu: 50m

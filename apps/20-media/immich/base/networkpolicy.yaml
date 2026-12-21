@@ -34,6 +34,19 @@ spec:
         - protocol: TCP
           port: 2283
   egress:
+    # Explicit database contract: the CNPG pod does not share the chart's
+    # app.kubernetes.io/instance=immich label, so namespace-only allowance is
+    # insufficient for the Cilium identity policy.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: immich
+          podSelector:
+            matchLabels:
+              cnpg.io/cluster: immich-database
+      ports:
+        - protocol: TCP
+          port: 5432
     - to:
         - namespaceSelector:
             matchLabels:

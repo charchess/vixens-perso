@@ -1,0 +1,21 @@
+---
+# CNPG's controller probes each managed PostgreSQL instance on its status port.
+# This policy intentionally selects only the Immich CNPG instance, not app pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-database-cnpg-status
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: immich-database
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - protocol: TCP
+          port: 8000

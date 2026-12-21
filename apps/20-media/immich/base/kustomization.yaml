@@ -10,6 +10,7 @@ resources:
   - external-secret.yaml
   - database.yaml
   - networkpolicy.yaml
+  - database-networkpolicy.yaml
 helmCharts:
   - name: immich
     releaseName: immich

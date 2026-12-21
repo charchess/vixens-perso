@@ -1,0 +1,80 @@
+---
+# Official Immich Helm chart 0.14.0. The database and storage are owned by
+# this GitOps layer, so chart-managed dependencies are intentionally disabled.
+immich:
+  persistence:
+    library:
+      existingClaim: immich-library
+
+valkey:
+  enabled: true
+  persistence:
+    data:
+      enabled: true
+      type: emptyDir
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+
+server:
+  ingress:
+    main:
+      enabled: false
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            DB_HOSTNAME: immich-database-rw
+            DB_PORT: "5432"
+            DB_DATABASE_NAME: immich
+            DB_USERNAME:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-database-app
+                  key: username
+            DB_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-database-app
+                  key: password
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+  persistence:
+    external-upload-library:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: immich-external-upload
+      globalMounts:
+        - path: /usr/src/app/external-upload
+          readOnly: true
+
+machine-learning:
+  enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+  persistence:
+    cache:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 20Gi

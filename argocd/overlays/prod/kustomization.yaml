@@ -11,6 +11,7 @@ resources:
   - apps/homeassistant.yaml
   - apps/emqx.yaml
   - apps/frigate.yaml
+  - apps/immich.yaml
   - apps/music-assistant.yaml
   - apps/pyload.yaml
   - apps/adguard-home.yaml

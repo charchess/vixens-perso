@@ -12,6 +12,15 @@ spec:
   policyTypes:
     - Ingress
   ingress:
+    # Immich server → PostgreSQL primary through the CNPG rw Service.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: server
+              app.kubernetes.io/instance: immich
+      ports:
+        - protocol: TCP
+          port: 5432
     - from:
         - namespaceSelector:
             matchLabels:

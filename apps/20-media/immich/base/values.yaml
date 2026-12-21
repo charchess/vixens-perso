@@ -16,6 +16,12 @@ valkey:
     main:
       containers:
         main:
+          # The upstream Valkey entrypoint prepares /data with chown before
+          # dropping privileges. The image defaults to a non-root user, while
+          # the chart supplies a fresh root-owned emptyDir.
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
           resources:
             requests:
               cpu: 50m

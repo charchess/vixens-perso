@@ -25,6 +25,14 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+    # The public endpoint terminates TLS at Traefik; only Traefik may reach UI.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - protocol: TCP
+          port: 2283
   egress:
     - to:
         - namespaceSelector:

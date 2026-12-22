@@ -12,6 +12,11 @@ spec:
   # The repo-standard class provisions RWO volumes with Retain reclaim policy.
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+  # CNPG propagates this label to the generated database Pod. Kyverno sizing-v2
+  # then sets the postgres container to its declared B-xlarge profile.
+  inheritedMetadata:
+    labels:
+      vixens.io/sizing.postgres: B-xlarge
   bootstrap:
     initdb:
       database: immich

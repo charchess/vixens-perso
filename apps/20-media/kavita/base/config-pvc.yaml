@@ -3,6 +3,10 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: kavita-config
+  annotations:
+    # WaitForFirstConsumer must share the Deployment's Argo wave. Otherwise
+    # Argo waits for this PVC to bind before it creates the only consumer.
+    argocd.argoproj.io/sync-wave: "11"
   labels:
     app.kubernetes.io/name: kavita
     app.kubernetes.io/component: config

@@ -44,6 +44,9 @@ server:
       enabled: false
   controllers:
     main:
+      pod:
+        labels:
+          vixens.io/sizing.main: B-xlarge
       containers:
         main:
           env:

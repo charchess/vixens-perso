@@ -22,6 +22,14 @@ data:
           "matchStrings": ["image:\\s*(?<depName>ghcr\\.io/home-assistant/home-assistant):(?<currentValue>[^\\s#]+)"],
           "datasourceTemplate": "docker",
           "versioningTemplate": "semver"
+        },
+        {
+          "customType": "regex",
+          "description": "Track the declared Frigate image",
+          "managerFilePatterns": ["/^apps\\/20-media\\/frigate\\/base\\/deployment\\.yaml$/"],
+          "matchStrings": ["image:\\s*(?<depName>ghcr\\.io/blakeblackshear/frigate):(?<currentValue>[^\\s#]+)"],
+          "datasourceTemplate": "docker",
+          "versioningTemplate": "semver"
         }
       ],
       "packageRules": [

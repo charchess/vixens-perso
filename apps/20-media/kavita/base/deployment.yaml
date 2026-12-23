@@ -69,6 +69,9 @@ spec:
             - name: comics
               mountPath: /comics
               readOnly: true
+            - name: mangas
+              mountPath: /mangas
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -81,3 +84,7 @@ spec:
           nfs:
             server: nas.truxonline.com
             path: /mnt/tank/data/media/Comics
+        - name: mangas
+          nfs:
+            server: nas.truxonline.com
+            path: /mnt/tank/data/media/mangas

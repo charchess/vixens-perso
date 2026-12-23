@@ -72,3 +72,4 @@ spec:
             claimName: paperless-valkey-data
         - name: tmp
           emptyDir: {}
+# EOF

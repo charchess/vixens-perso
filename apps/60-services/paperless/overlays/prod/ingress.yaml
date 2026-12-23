@@ -29,3 +29,4 @@ spec:
   tls:
     - hosts: [paperless.truxonline.com]
       secretName: paperless-tls
+# EOF

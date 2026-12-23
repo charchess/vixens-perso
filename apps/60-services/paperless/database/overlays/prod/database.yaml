@@ -38,3 +38,4 @@ spec:
   owner: paperless
   ensure: present
   databaseReclaimPolicy: retain
+# EOF

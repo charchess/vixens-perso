@@ -54,3 +54,4 @@ spec:
   nfs:
     server: nas.truxonline.com
     path: /mnt/tank/data/documents/exports/paperless
+# EOF

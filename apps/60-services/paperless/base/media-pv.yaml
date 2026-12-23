@@ -1,0 +1,57 @@
+---
+# Existing TrueNAS exports are static assets, not CSI-provisioned volumes.
+# Retain prevents GitOps pruning from affecting historical Paperless media.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-media
+  labels:
+    app.kubernetes.io/name: paperless
+    app.kubernetes.io/component: media
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1]
+  nfs:
+    server: nas.truxonline.com
+    path: /mnt/tank/data/documents/paperless
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-consume
+  labels:
+    app.kubernetes.io/name: paperless
+    app.kubernetes.io/component: consume
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1]
+  nfs:
+    server: nas.truxonline.com
+    path: /mnt/tank/data/documents/inbox/paperless
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-export
+  labels:
+    app.kubernetes.io/name: paperless
+    app.kubernetes.io/component: export
+spec:
+  capacity:
+    storage: 1Ti
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1]
+  nfs:
+    server: nas.truxonline.com
+    path: /mnt/tank/data/documents/exports/paperless
+# EOF

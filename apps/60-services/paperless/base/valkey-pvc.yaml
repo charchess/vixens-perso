@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-valkey-data
+  annotations:
+    # Keep a WaitForFirstConsumer claim in its consumer's sync wave.
+    argocd.argoproj.io/sync-wave: "11"
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: storage-rwo-retain
+  resources:
+    requests:
+      storage: 2Gi
+# EOF

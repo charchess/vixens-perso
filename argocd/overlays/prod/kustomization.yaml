@@ -26,6 +26,8 @@ resources:
   - apps/linkwarden.yaml
   - apps/sure-database.yaml
   - apps/sure.yaml
+  - apps/paperless-database.yaml
+  - apps/paperless.yaml
 labels:
   - pairs:
       vixens.io/domain: perso

@@ -5,6 +5,8 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: paperless-media
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     app.kubernetes.io/name: paperless
     app.kubernetes.io/component: media
@@ -23,6 +25,8 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: paperless-consume
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     app.kubernetes.io/name: paperless
     app.kubernetes.io/component: consume
@@ -41,6 +45,8 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: paperless-export
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     app.kubernetes.io/name: paperless
     app.kubernetes.io/component: export

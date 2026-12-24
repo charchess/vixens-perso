@@ -12,16 +12,3 @@ spec:
       services:
         - name: music-assistant
           port: 3483
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRouteUDP
-metadata:
-  name: music-assistant-slimproto-udp
-  namespace: media
-spec:
-  entryPoints:
-    - slimproto-udp
-  routes:
-    - services:
-        - name: music-assistant
-          port: 3483

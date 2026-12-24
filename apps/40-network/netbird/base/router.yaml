@@ -46,7 +46,11 @@ spec:
               set -e
               netbird service run &
               sleep 10
-              netbird up --setup-key "$NB_SETUP_KEY" --management-url "$NB_MANAGEMENT_URL"
+              if [ -n "${NB_SETUP_KEY:-}" ]; then
+                netbird up --setup-key "$NB_SETUP_KEY" --management-url "$NB_MANAGEMENT_URL"
+              else
+                netbird up --management-url "$NB_MANAGEMENT_URL"
+              fi
               wait
           securityContext:
             privileged: true
@@ -59,6 +63,7 @@ spec:
                 secretKeyRef:
                   name: netbird-secrets
                   key: NETBIRD_ROUTER_SETUP_KEY
+                  optional: true
             - name: NB_MANAGEMENT_URL
               value: "https://netbird-api.dev.truxonline.com"
             - name: NB_HOSTNAME

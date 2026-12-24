@@ -130,3 +130,8 @@ spec:
     - ports:
         - protocol: UDP
           port: 51820
+    # Public STUN through Traefik; needed to establish NAT traversal
+    # with external NetBird peers.
+    - ports:
+        - protocol: UDP
+          port: 3478

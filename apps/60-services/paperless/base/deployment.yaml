@@ -22,6 +22,7 @@ spec:
         reloader.stakater.com/auto: "true"
         vixens.io/vpa.max-memory: "2Gi"
     spec:
+      enableServiceLinks: false
       priorityClassName: vixens-medium
       securityContext:
         runAsNonRoot: true

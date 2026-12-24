@@ -152,7 +152,10 @@ spec:
                   name: netbird-secrets
                   key: POSTGRES_PASSWORD
             - name: NETBIRD_STORE_ENGINE_POSTGRES_DSN
-              value: "host=postgresql-shared-rw.databases.svc.cluster.local user=netbird password=$(NB_POSTGRES_PASSWORD) dbname=netbird port=5432 sslmode=disable"
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-secrets
+                  key: NETBIRD_STORE_ENGINE_POSTGRES_DSN
           ports:
             - containerPort: 8080
               name: http

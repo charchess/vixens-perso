@@ -19,6 +19,8 @@ spec:
       ports:
         - protocol: TCP
           port: 33080
+        - protocol: UDP
+          port: 3478
   egress:
     # Allow all egress (homelab: DNS, inter-app, external APIs)
     - {}

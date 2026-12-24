@@ -5,6 +5,7 @@ namespace: networking
 resources:
   - ../../base
   - ingress.yaml
+  - router-vlan201-egress.yaml
 components:
   - ../../../../_shared/components/sync-wave/wave-15
   - ../../../../_shared/components/goldilocks/enabled

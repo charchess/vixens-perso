@@ -1,0 +1,18 @@
+---
+# NetBird remote-network data plane: approved Vixens VLAN 201 only.
+# The Management API distributes 192.168.201.0/24 through netbird-router;
+# this production-only policy permits that router Pod to forward the traffic.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: netbird-router-vlan201-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: netbird-router
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 192.168.201.0/24

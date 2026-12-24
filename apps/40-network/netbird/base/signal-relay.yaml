@@ -112,6 +112,10 @@ spec:
               value: ":33080"
             - name: NB_EXPOSED_ADDRESS
               value: "netbird-relay.truxonline.com:443"
+            - name: NB_ENABLE_STUN
+              value: "true"
+            - name: NB_STUN_PORTS
+              value: "3478"
             - name: NB_AUTH_SECRET
               valueFrom:
                 secretKeyRef:
@@ -139,6 +143,9 @@ spec:
           ports:
             - containerPort: 33080
               name: http
+            - containerPort: 3478
+              name: stun-udp
+              protocol: UDP
 ---
 apiVersion: v1
 kind: Service
@@ -149,5 +156,9 @@ spec:
     - port: 33080
       targetPort: 33080
       name: http
+    - port: 3478
+      targetPort: 3478
+      name: stun-udp
+      protocol: UDP
   selector:
     app: netbird-relay

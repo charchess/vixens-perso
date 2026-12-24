@@ -9,7 +9,7 @@ metadata:
     vixens.io/nossoneeded: "true"
 spec:
   entryPoints:
-    - netbird-stun-udp
+    - nb-stun-udp
   routes:
     - services:
         - name: netbird-relay

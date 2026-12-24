@@ -102,7 +102,7 @@ spec:
       containers:
         - name: relay
           image: netbirdio/relay:0.79.0
-          args: ["run", "--auth-secret", "netbird-relay-secret-change-me"]
+          args: ["run"]
           lifecycle:
             preStop:
               exec:
@@ -113,9 +113,15 @@ spec:
             - name: NB_EXPOSED_ADDRESS
               value: "netbird-relay.truxonline.com:443"
             - name: NB_AUTH_SECRET
-              value: "netbird-relay-secret-change-me"
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-secrets
+                  key: NETBIRD_RELAY_AUTH_SECRET
             - name: NETBIRD_RELAY_AUTH_SECRET
-              value: "netbird-relay-secret-change-me"
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-secrets
+                  key: NETBIRD_RELAY_AUTH_SECRET
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

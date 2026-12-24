@@ -12,7 +12,7 @@ spec:
             - name: NETBIRD_DATASTORE_ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
-                  name: netbird-encryption-key
+                  name: netbird-secrets
                   key: NETBIRD_DATASTORE_ENCRYPTION_KEY
             - name: AUTH_ISSUER
               value: https://authentik.truxonline.com/application/o/netbird/

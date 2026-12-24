@@ -150,7 +150,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: netbird-secrets
-                  key: POSTGRES_PASSWORD
+                  key: postgresql-password
             - name: NETBIRD_STORE_ENGINE_POSTGRES_DSN
               valueFrom:
                 secretKeyRef:

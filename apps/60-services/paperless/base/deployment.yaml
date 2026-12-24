@@ -46,13 +46,6 @@ spec:
               value: paperless
             - name: PAPERLESS_DBUSER
               value: paperless
-            - name: PAPERLESS_REDIS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: paperless-secrets
-                  key: PAPERLESS_REDIS_PASSWORD
-            - name: PAPERLESS_REDIS
-              value: redis://:$(PAPERLESS_REDIS_PASSWORD)@paperless-valkey.services.svc.cluster.local:6379/0
             - name: PAPERLESS_URL
               value: https://paperless.truxonline.com
             - name: PAPERLESS_TIME_ZONE
@@ -69,10 +62,13 @@ spec:
           volumeMounts:
             - name: media
               mountPath: /usr/src/paperless/media
+              subPath: paperless
             - name: consume
               mountPath: /usr/src/paperless/consume
+              subPath: inbox/paperless
             - name: export
               mountPath: /usr/src/paperless/export
+              subPath: exports/paperless
           startupProbe:
             httpGet: {path: /, port: http}
             failureThreshold: 36

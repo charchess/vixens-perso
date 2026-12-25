@@ -114,24 +114,7 @@ spec:
         - protocol: UDP
           port: 51820
   egress:
-    # DNS
-    - ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-    # Management gRPC (via Traefik TLS)
-    - ports:
-        - protocol: TCP
-          port: 443
-    # Signal gRPC (via Traefik TLS)
-    # Relay WebSocket (via Traefik TLS)
-    # WireGuard UDP to peers
-    - ports:
-        - protocol: UDP
-          port: 51820
-    # Public STUN through Traefik; needed to establish NAT traversal
-    # with external NetBird peers.
-    - ports:
-        - protocol: UDP
-          port: 3478
+    # The router is an optional NetBird exit node. Selected client traffic can
+    # target arbitrary Internet destinations, so a control-plane-only allowlist
+    # would silently drop it. This rule is scoped exclusively to app=netbird-router.
+    - {}

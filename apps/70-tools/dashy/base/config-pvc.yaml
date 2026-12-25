@@ -5,8 +5,6 @@ metadata:
   name: dashy-config
   labels:
     app.kubernetes.io/name: dashy
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
 spec:
   accessModes:
     - ReadWriteOnce

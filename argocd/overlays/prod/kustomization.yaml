@@ -20,6 +20,7 @@ resources:
   - apps/actual-budget.yaml
   - apps/mail.yaml
   - apps/headlamp.yaml
+  - apps/dashy.yaml
   - apps/radar.yaml
   - apps/renovate.yaml
   - apps/trilium.yaml

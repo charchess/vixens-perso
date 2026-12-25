@@ -1,0 +1,31 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dashy-downloads
+  labels:
+    app.kubernetes.io/name: dashy
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    # Authentik Proxy Provider dashy-netbird-downloads owns this exact subpath
+    # and is bound to the netbird-users group. Dashy tile visibility alone is
+    # intentionally not used as a download authorization boundary.
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd,auth-authentik-forward-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - portal.truxonline.com
+      secretName: dashy-portal-tls
+  rules:
+    - host: portal.truxonline.com
+      http:
+        paths:
+          - path: /downloads
+            pathType: Prefix
+            backend:
+              service:
+                name: dashy
+                port:
+                  name: http

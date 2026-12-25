@@ -5,6 +5,11 @@ metadata:
   name: dashy-config
   labels:
     app.kubernetes.io/name: dashy
+  annotations:
+    # storage-rwo-retain waits for its first consumer. The Dashy Deployment
+    # inherits wave 11 from the production overlay, so this claim must share
+    # that wave instead of blocking the Deployment in an earlier wave.
+    argocd.argoproj.io/sync-wave: "11"
 spec:
   accessModes:
     - ReadWriteOnce

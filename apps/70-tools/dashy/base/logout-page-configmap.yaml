@@ -1,0 +1,54 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashy-logout-page
+data:
+  logout.html: |
+    <!doctype html>
+    <html lang="fr">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>Déconnexion | Truxonline Portal</title>
+      </head>
+      <body>
+        <p id="status">Déconnexion en cours…</p>
+        <script>
+          (() => {
+            'use strict';
+            const issuer = 'https://authentik.truxonline.com/application/o/dashy-portal/';
+            const clientId = 'dashy-portal';
+            const returnTo = 'https://portal.truxonline.com/';
+            const endSession = `${issuer}end-session/`;
+            const oidcKey = `oidc.user:${issuer}:${clientId}`;
+            let idToken = null;
+
+            try {
+              const stored = localStorage.getItem(oidcKey);
+              if (stored) idToken = JSON.parse(stored).id_token || null;
+            } catch (_) {
+              // Continue cleanup even when a stale local entry cannot be parsed.
+            }
+
+            [oidcKey, 'username', 'keycloakInfo', 'isAdmin', 'idToken'].forEach((key) => {
+              localStorage.removeItem(key);
+            });
+            sessionStorage.removeItem('dashy.oidc.signin-attempt');
+            sessionStorage.removeItem('dashy.oidc.silent-attempt');
+
+            if (!idToken) {
+              document.getElementById('status').textContent = 'Session locale absente. Retour au portail.';
+              window.location.replace(returnTo);
+              return;
+            }
+
+            const target = new URL(endSession);
+            target.searchParams.set('id_token_hint', idToken);
+            target.searchParams.set('post_logout_redirect_uri', returnTo);
+            window.location.replace(target.toString());
+          })();
+        </script>
+      </body>
+    </html>

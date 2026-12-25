@@ -34,6 +34,8 @@ spec:
               value: netbird-signal.truxonline.com:443
             - name: STUN_URI
               value: netbird-relay.truxonline.com:3478
+            - name: NETBIRD_RELAY_ENDPOINT
+              value: netbird-relay.truxonline.com
       containers:
         - name: management
           startupProbe:

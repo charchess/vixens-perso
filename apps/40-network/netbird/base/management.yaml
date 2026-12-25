@@ -58,6 +58,13 @@ spec:
               value: "netbird-signal.dev.truxonline.com:443"
             - name: STUN_URI
               value: "netbird-relay.dev.truxonline.com:3478"
+            - name: NETBIRD_RELAY_ENDPOINT
+              value: "netbird-relay.dev.truxonline.com"
+            - name: NETBIRD_RELAY_AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-secrets
+                  key: NETBIRD_RELAY_AUTH_SECRET
           command:
             - sh
             - -c
@@ -109,6 +116,11 @@ spec:
                     "Password": ""
                   }
                 ],
+                "Relay": {
+                  "Addresses": ["rels://$NETBIRD_RELAY_ENDPOINT:443"],
+                  "CredentialsTTL": "24h",
+                  "Secret": "$NETBIRD_RELAY_AUTH_SECRET"
+                },
                 "DatastoreConfig": {
                   "Engine": "postgres"
                 },

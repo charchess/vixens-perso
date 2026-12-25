@@ -29,6 +29,12 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    - toCIDR:
+        - 192.168.201.70/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - world
       toPorts:

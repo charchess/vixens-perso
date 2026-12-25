@@ -5,7 +5,7 @@ namespace: tools
 resources:
   - releases-pv.yaml
   - releases-pvc.yaml
-  - configmap.yaml
+  - config-pvc.yaml
   - deployment.yaml
   - service.yaml
   - cilium-networkpolicy.yaml

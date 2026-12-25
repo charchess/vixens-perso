@@ -5,6 +5,5 @@ resources:
   - ../../base
   - ingress.yaml
   - downloads-ingress.yaml
-  - admin-save-ingress.yaml
 components:
   - ../../../../_shared/components/sync-wave/wave-11

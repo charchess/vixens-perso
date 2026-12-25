@@ -8,10 +8,11 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-    # Authentik is the sole server-side access gate for the portal. Dashy keeps
-    # its browser OIDC identity solely for group-aware UI visibility; it does
-    # not verify JWTs server-side, preventing a second verification loop.
-    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd,auth-authentik-forward-auth@kubernetescrd
+    # Dashy owns the interactive OIDC/PKCE exchange through its dedicated
+    # public client. Do not layer ForwardAuth here: two independent Authentik
+    # clients on the same return URL can reject the Dashy token exchange.
+    # /downloads remains separately protected by ForwardAuth and netbird-users.
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

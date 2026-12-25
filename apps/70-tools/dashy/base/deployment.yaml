@@ -30,6 +30,27 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        # This is deliberately only a first-run application bootstrap. The
+        # persistent Dashy configuration itself is user-managed on dashy-config
+        # and is never reconciled from Git after creation.
+        - name: initialize-user-data
+          image: lissy93/dashy:4.10.10
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ ! -s /config/conf.yml ]; then
+                cp /app/dist/conf.yml /config/conf.yml
+              fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /config
       containers:
         - name: dashy
           image: lissy93/dashy:4.10.10
@@ -75,16 +96,14 @@ spec:
             failureThreshold: 18
           volumeMounts:
             - name: config
-              mountPath: /app/user-data/conf.yml
-              subPath: conf.yml
-              readOnly: true
+              mountPath: /app/user-data
             - name: releases
               mountPath: /app/user-data/downloads
               readOnly: true
       volumes:
         - name: config
-          configMap:
-            name: dashy-config
+          persistentVolumeClaim:
+            claimName: dashy-config
         - name: releases
           persistentVolumeClaim:
             claimName: dashy-releases

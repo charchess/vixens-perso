@@ -29,8 +29,10 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
-    - toCIDR:
-        - 192.168.201.70/32
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: traefik
+            k8s:app.kubernetes.io/name: traefik
       toPorts:
         - ports:
             - port: "443"

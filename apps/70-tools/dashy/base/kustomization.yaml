@@ -6,6 +6,7 @@ resources:
   - releases-pv.yaml
   - releases-pvc.yaml
   - config-pvc.yaml
+  - logout-page-configmap.yaml
   - deployment.yaml
   - service.yaml
   - cilium-networkpolicy.yaml

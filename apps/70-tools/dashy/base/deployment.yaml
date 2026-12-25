@@ -100,6 +100,10 @@ spec:
             - name: releases
               mountPath: /app/user-data/downloads
               readOnly: true
+            - name: logout-page
+              mountPath: /app/dist/logout.html
+              subPath: logout.html
+              readOnly: true
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -108,3 +112,6 @@ spec:
           persistentVolumeClaim:
             claimName: dashy-releases
             readOnly: true
+        - name: logout-page
+          configMap:
+            name: dashy-logout-page

@@ -7,6 +7,11 @@ resources:
   - releases-pvc.yaml
   - config-pvc.yaml
   - logout-page-configmap.yaml
+  - media-widget-configmap.yaml
+  - media-widget-external-secret.yaml
+  - media-widget-deployment.yaml
+  - media-widget-service.yaml
+  - media-widget-cilium-networkpolicy.yaml
   - deployment.yaml
   - service.yaml
   - cilium-networkpolicy.yaml

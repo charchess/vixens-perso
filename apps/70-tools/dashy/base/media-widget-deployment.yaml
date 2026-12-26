@@ -1,0 +1,102 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashy-media-widget
+  labels:
+    app.kubernetes.io/name: dashy-media-widget
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dashy-media-widget
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dashy-media-widget
+        vixens.io/sizing.dashy-media-widget: V-nano
+        vixens.io/backup-profile: "none"
+      annotations:
+        vixens.io/no-long-connections: "true"
+    spec:
+      enableServiceLinks: false
+      priorityClassName: vixens-low
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dashy-media-widget
+          image: python:3.13-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/app/server.py"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: SABNZBD_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: SABNZBD_BASE_URL
+            - name: SABNZBD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: SABNZBD_API_KEY
+            - name: SONARR_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: SONARR_BASE_URL
+            - name: SONARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: SONARR_API_KEY
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 50m
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: app
+          configMap:
+            name: dashy-media-widget
+            defaultMode: 0444

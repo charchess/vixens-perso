@@ -1,0 +1,29 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dashy-media-widget
+  labels:
+    app.kubernetes.io/name: dashy-media-widget
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.priority: "100"
+    traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect-https@kubernetescrd,auth-authentik-forward-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - portal.truxonline.com
+      secretName: dashy-portal-tls
+  rules:
+    - host: portal.truxonline.com
+      http:
+        paths:
+          - path: /media-widget
+            pathType: Prefix
+            backend:
+              service:
+                name: dashy-media-widget
+                port:
+                  name: http

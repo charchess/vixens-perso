@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashy-media-widget
+  labels:
+    app.kubernetes.io/name: dashy-media-widget
+spec:
+  selector:
+    app.kubernetes.io/name: dashy-media-widget
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

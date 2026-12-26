@@ -1,0 +1,159 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashy-media-widget
+  labels:
+    app.kubernetes.io/name: dashy-media-widget
+data:
+  server.py: |
+    import datetime as dt
+    import html
+    import json
+    import os
+    import urllib.parse
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    TIMEOUT_SECONDS = 8
+
+    def api_json(base_url, path, headers=None, query=None):
+        url = f"{base_url.rstrip('/')}{path}"
+        if query:
+            url = f"{url}?{urllib.parse.urlencode(query)}"
+        request = urllib.request.Request(url, headers=headers or {})
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return json.load(response)
+
+    def sabnzbd_summary():
+        payload = api_json(
+            os.environ["SABNZBD_BASE_URL"],
+            "/api",
+            query={
+                "mode": "queue",
+                "output": "json",
+                "apikey": os.environ["SABNZBD_API_KEY"],
+            },
+        )
+        queue = payload["queue"]
+        return {
+            "status": queue.get("status", "unknown"),
+            "speed": queue.get("speed", "—"),
+            "remaining": queue.get("sizeleft", "—"),
+            "timeleft": queue.get("timeleft", "—"),
+            "items": queue.get("noofslots", "0"),
+        }
+
+    def sonarr_upcoming():
+        now = dt.datetime.now(dt.timezone.utc)
+        until = now + dt.timedelta(days=14)
+        payload = api_json(
+            os.environ["SONARR_BASE_URL"],
+            "/api/v3/calendar",
+            headers={"X-Api-Key": os.environ["SONARR_API_KEY"]},
+            query={
+                "start": now.date().isoformat(),
+                "end": until.date().isoformat(),
+                "includeSeries": "true",
+            },
+        )
+        entries = []
+        for episode in sorted(payload, key=lambda item: item.get("airDateUtc", ""))[:5]:
+            series = episode.get("series") or {}
+            entries.append({
+                "series": series.get("title", "Série inconnue"),
+                "episode": f"S{episode.get('seasonNumber', 0):02}E{episode.get('episodeNumber', 0):02}",
+                "title": episode.get("title", "Épisode sans titre"),
+                "date": (episode.get("airDateUtc") or episode.get("airDate") or "—")[:10],
+            })
+        return entries
+
+    def render_page():
+        sab_error = sonarr_error = None
+        try:
+            sab = sabnzbd_summary()
+        except Exception:
+            sab = None
+            sab_error = "Indisponible"
+        try:
+            upcoming = sonarr_upcoming()
+        except Exception:
+            upcoming = []
+            sonarr_error = "Indisponible"
+
+        if sab:
+            sab_html = "".join(
+                f"<div class='metric'><span>{html.escape(label)}</span><strong>{html.escape(str(value))}</strong></div>"
+                for label, value in [
+                    ("État", sab["status"]),
+                    ("Vitesse", sab["speed"]),
+                    ("Restant", sab["remaining"]),
+                    ("Estimation", sab["timeleft"]),
+                    ("Éléments", sab["items"]),
+                ]
+            )
+        else:
+            sab_html = f"<p class='unavailable'>{sab_error}</p>"
+
+        if upcoming:
+            sonarr_html = "".join(
+                "<li><time>{date}</time><span><b>{series}</b> · {episode} — {title}</span></li>".format(
+                    date=html.escape(item["date"]),
+                    series=html.escape(item["series"]),
+                    episode=html.escape(item["episode"]),
+                    title=html.escape(item["title"]),
+                )
+                for item in upcoming
+            )
+        elif sonarr_error:
+            sonarr_html = f"<p class='unavailable'>{sonarr_error}</p>"
+        else:
+            sonarr_html = "<p class='muted'>Aucun épisode planifié sur les 14 prochains jours.</p>"
+
+        return f"""<!doctype html>
+    <html lang='fr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+    <style>
+      :root {{ color-scheme: dark; font-family: system-ui, sans-serif; }}
+      body {{ margin: 0; padding: 14px; background: #10151f; color: #ecf4ff; }}
+      .grid {{ display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 12px; }}
+      section {{ background: #182231; border: 1px solid #29394e; border-radius: 12px; padding: 14px; }}
+      h2 {{ margin: 0 0 12px; font-size: 15px; color: #73d7ff; }}
+      .metric {{ display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px solid #243246; font-size:13px; }}
+      .metric:last-child {{ border-bottom:0; }} strong {{ color:#fff; }}
+      ul {{ list-style:none; margin:0; padding:0; }} li {{ display:grid; grid-template-columns:86px 1fr; gap:8px; padding:7px 0; border-bottom:1px solid #243246; font-size:12px; }}
+      li:last-child {{ border-bottom:0; }} time {{ color:#9fb3c8; }} .muted,.unavailable {{ color:#9fb3c8; font-size:13px; margin:0; }} .unavailable {{ color:#f5b0b0; }}
+    </style></head><body><main class='grid'>
+      <section><h2>SABnzbd · File d’attente</h2>{sab_html}</section>
+      <section><h2>Sonarr · Prochains épisodes</h2><ul>{sonarr_html}</ul></section>
+    </main></body></html>"""
+
+    class Handler(BaseHTTPRequestHandler):
+        @staticmethod
+        def is_home_user(groups):
+            normalized = groups.replace("|", ",").replace(";", ",").replace("[", "").replace("]", "").replace('"', "")
+            return any(group.strip() == "home-users" for group in normalized.split(","))
+
+        def do_GET(self):
+            if self.path == "/healthz":
+                self.send_response(200)
+                self.end_headers()
+                return
+            if self.path not in ("/", "/media-widget"):
+                self.send_error(404)
+                return
+            if not self.is_home_user(self.headers.get("X-authentik-groups", "")):
+                self.send_error(403)
+                return
+            body = render_page().encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, fmt, *args):
+            return
+
+    if __name__ == "__main__":
+        ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()

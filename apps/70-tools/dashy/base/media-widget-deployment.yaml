@@ -18,6 +18,7 @@ spec:
         vixens.io/backup-profile: "none"
       annotations:
         vixens.io/no-long-connections: "true"
+        reloader.stakater.com/auto: "true"
     spec:
       enableServiceLinks: false
       priorityClassName: vixens-low

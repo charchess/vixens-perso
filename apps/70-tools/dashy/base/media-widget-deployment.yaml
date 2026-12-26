@@ -64,6 +64,36 @@ spec:
                 secretKeyRef:
                   name: dashy-media-widget-secrets
                   key: SONARR_API_KEY
+            - name: RADARR_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: RADARR_BASE_URL
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: RADARR_API_KEY
+            - name: LIDARR_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: LIDARR_BASE_URL
+            - name: LIDARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: LIDARR_API_KEY
+            - name: PROWLARR_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: PROWLARR_BASE_URL
+            - name: PROWLARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: dashy-media-widget-secrets
+                  key: PROWLARR_API_KEY
           resources:
             requests:
               cpu: 10m

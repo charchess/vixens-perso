@@ -69,6 +69,45 @@ data:
             })
         return entries
 
+    def radarr_upcoming():
+        now = dt.datetime.now(dt.timezone.utc)
+        until = now + dt.timedelta(days=30)
+        payload = api_json(
+            os.environ["RADARR_BASE_URL"],
+            "/api/v3/calendar",
+            headers={"X-Api-Key": os.environ["RADARR_API_KEY"]},
+            query={"start": now.date().isoformat(), "end": until.date().isoformat()},
+        )
+        entries = []
+        for movie in sorted(payload, key=lambda item: item.get("inCinemas") or item.get("digitalRelease") or item.get("physicalRelease") or "")[:5]:
+            date = movie.get("digitalRelease") or movie.get("physicalRelease") or movie.get("inCinemas") or "—"
+            entries.append({"title": movie.get("title", "Film inconnu"), "date": date[:10]})
+        return entries
+
+    def lidarr_upcoming():
+        now = dt.datetime.now(dt.timezone.utc)
+        until = now + dt.timedelta(days=30)
+        payload = api_json(
+            os.environ["LIDARR_BASE_URL"],
+            "/api/v1/calendar",
+            headers={"X-Api-Key": os.environ["LIDARR_API_KEY"]},
+            query={"start": now.date().isoformat(), "end": until.date().isoformat()},
+        )
+        entries = []
+        for album in sorted(payload, key=lambda item: item.get("releaseDate") or "")[:5]:
+            artist = (album.get("artist") or {}).get("artistName", "Artiste inconnu")
+            entries.append({"artist": artist, "album": album.get("title", "Album inconnu"), "date": (album.get("releaseDate") or "—")[:10]})
+        return entries
+
+    def prowlarr_summary():
+        payload = api_json(
+            os.environ["PROWLARR_BASE_URL"],
+            "/api/v1/indexer",
+            headers={"X-Api-Key": os.environ["PROWLARR_API_KEY"]},
+        )
+        enabled = [item for item in payload if item.get("enable")]
+        return {"total": len(payload), "enabled": len(enabled), "disabled": len(payload) - len(enabled)}
+
     def authenticated_home_user(authorization):
         if not authorization or not authorization.startswith("Bearer "):
             return False
@@ -89,47 +128,41 @@ data:
             groups = [groups]
         return "home-users" in groups
 
+    def list_html(entries, formatter, empty_message):
+        if not entries:
+            return f"<p class='muted'>{html.escape(empty_message)}</p>"
+        return "<ul>" + "".join(formatter(item) for item in entries) + "</ul>"
+
     def render_page():
-        sab_error = sonarr_error = None
-        try:
-            sab = sabnzbd_summary()
-        except Exception:
-            sab = None
-            sab_error = "Indisponible"
-        try:
-            upcoming = sonarr_upcoming()
-        except Exception:
-            upcoming = []
-            sonarr_error = "Indisponible"
+        results = {}
+        for name, function in {
+            "sab": sabnzbd_summary,
+            "sonarr": sonarr_upcoming,
+            "radarr": radarr_upcoming,
+            "lidarr": lidarr_upcoming,
+            "prowlarr": prowlarr_summary,
+        }.items():
+            try:
+                results[name] = function()
+            except Exception:
+                results[name] = None
 
-        if sab:
-            sab_html = "".join(
-                f"<div class='metric'><span>{html.escape(label)}</span><strong>{html.escape(str(value))}</strong></div>"
-                for label, value in [
-                    ("État", sab["status"]),
-                    ("Vitesse", sab["speed"]),
-                    ("Restant", sab["remaining"]),
-                    ("Estimation", sab["timeleft"]),
-                    ("Éléments", sab["items"]),
-                ]
-            )
-        else:
-            sab_html = f"<p class='unavailable'>{sab_error}</p>"
-
-        if upcoming:
-            sonarr_html = "".join(
-                "<li><time>{date}</time><span><b>{series}</b> · {episode} — {title}</span></li>".format(
-                    date=html.escape(item["date"]),
-                    series=html.escape(item["series"]),
-                    episode=html.escape(item["episode"]),
-                    title=html.escape(item["title"]),
-                )
-                for item in upcoming
-            )
-        elif sonarr_error:
-            sonarr_html = f"<p class='unavailable'>{sonarr_error}</p>"
-        else:
-            sonarr_html = "<p class='muted'>Aucun épisode planifié sur les 14 prochains jours.</p>"
+        sab = results["sab"]
+        sab_html = "".join(
+            f"<div class='metric'><span>{html.escape(label)}</span><strong>{html.escape(str(value))}</strong></div>"
+            for label, value in [("État", sab["status"]), ("Vitesse", sab["speed"]), ("Restant", sab["remaining"]), ("Estimation", sab["timeleft"]), ("Éléments", sab["items"])]
+        ) if sab else "<p class='unavailable'>Indisponible</p>"
+        sonarr_html = "<p class='unavailable'>Indisponible</p>" if results["sonarr"] is None else list_html(
+            results["sonarr"], lambda item: "<li><time>{}</time><span><b>{}</b> · {} — {}</span></li>".format(html.escape(item["date"]), html.escape(item["series"]), html.escape(item["episode"]), html.escape(item["title"])), "Aucun épisode planifié sur les 14 prochains jours.")
+        radarr_html = "<p class='unavailable'>Indisponible</p>" if results["radarr"] is None else list_html(
+            results["radarr"], lambda item: "<li><time>{}</time><span><b>{}</b></span></li>".format(html.escape(item["date"]), html.escape(item["title"])), "Aucun film planifié sur les 30 prochains jours.")
+        lidarr_html = "<p class='unavailable'>Indisponible</p>" if results["lidarr"] is None else list_html(
+            results["lidarr"], lambda item: "<li><time>{}</time><span><b>{}</b> · {}</span></li>".format(html.escape(item["date"]), html.escape(item["artist"]), html.escape(item["album"])), "Aucun album planifié sur les 30 prochains jours.")
+        prowlarr = results["prowlarr"]
+        prowlarr_html = "".join(
+            f"<div class='metric'><span>{html.escape(label)}</span><strong>{html.escape(str(value))}</strong></div>"
+            for label, value in [("Total", prowlarr["total"]), ("Actifs", prowlarr["enabled"]), ("Désactivés", prowlarr["disabled"])]
+        ) if prowlarr else "<p class='unavailable'>Indisponible</p>"
 
         return f"""<!doctype html>
     <html lang='fr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
@@ -145,7 +178,10 @@ data:
       li:last-child {{ border-bottom:0; }} time {{ color:#9fb3c8; }} .muted,.unavailable {{ color:#9fb3c8; font-size:13px; margin:0; }} .unavailable {{ color:#f5b0b0; }}
     </style></head><body><main class='grid'>
       <section><h2>SABnzbd · File d’attente</h2>{sab_html}</section>
-      <section><h2>Sonarr · Prochains épisodes</h2><ul>{sonarr_html}</ul></section>
+      <section><h2>Sonarr · Prochains épisodes</h2>{sonarr_html}</section>
+      <section><h2>Radarr · Films à venir</h2>{radarr_html}</section>
+      <section><h2>Lidarr · Albums à venir</h2>{lidarr_html}</section>
+      <section><h2>Prowlarr · Indexeurs</h2>{prowlarr_html}</section>
     </main></body></html>"""
 
     def render_shell():

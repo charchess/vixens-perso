@@ -50,10 +50,10 @@ tolerations:
   - key: node-role.kubernetes.io/control-plane
     operator: Exists
     effect: NoSchedule
+# Homarr's entrypoint prepares its Nginx configuration before it drops
+# privileges. It therefore requires UID 0 only for this local bootstrap.
 podSecurityContext:
-  runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
+  runAsNonRoot: false
   fsGroup: 1000
   seccompProfile:
     type: RuntimeDefault

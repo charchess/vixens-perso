@@ -1,0 +1,66 @@
+---
+fullnameOverride: homarr
+image:
+  repository: ghcr.io/homarr-labs/homarr
+  tag: v2.17.1
+  pullPolicy: IfNotPresent
+replicaCount: 1
+strategyType: Recreate
+env:
+  TZ: Europe/Paris
+  AUTH_PROVIDERS: oidc
+  AUTH_OIDC_ISSUER: https://authentik.truxonline.com/application/o/homarr-portal/
+  AUTH_OIDC_CLIENT_NAME: Authentik
+  AUTH_OIDC_AUTO_LOGIN: "true"
+  AUTH_OIDC_SCOPE_OVERWRITE: openid email profile groups
+  AUTH_OIDC_GROUPS_ATTRIBUTE: groups
+  AUTH_LOGOUT_REDIRECT_URL: https://authentik.truxonline.com/application/o/homarr-portal/end-session/
+envSecrets:
+  authOidcCredentials:
+    existingSecret: homarr-secrets
+    oidcClientId: OIDC_CLIENT_ID
+    oidcClientSecret: OIDC_CLIENT_SECRET
+  dbEncryption:
+    existingSecret: homarr-secrets
+    key: DB_ENCRYPTION_KEY
+database:
+  type: sqlite
+  migrationEnabled: true
+persistence:
+  homarrDatabase:
+    enabled: true
+    name: homarr-data
+    storageClassName: storage-rwo-retain
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    mountPath: /appdata
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    cpu: 250m
+    memory: 768Mi
+podLabels:
+  vixens.io/sizing.homarr: V-small
+  vixens.io/backup-profile: relaxed
+podAnnotations:
+  reloader.stakater.com/auto: "true"
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop: ["ALL"]
+rbac:
+  enabled: false

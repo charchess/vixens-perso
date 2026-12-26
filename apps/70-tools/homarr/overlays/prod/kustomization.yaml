@@ -1,0 +1,29 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tools
+resources:
+  - ../../base
+  - ingress.yaml
+components:
+  - ../../../../_shared/components/sync-wave/wave-11
+  - ../../../../_shared/components/revision-history-limit
+  - ../../../../_shared/components/poddisruptionbudget/1
+patches:
+  - target:
+      version: v1
+      kind: PersistentVolumeClaim
+      name: homarr-data
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+        value: "11"
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: homarr
+    patch: |-
+      - op: add
+        path: /spec/template/spec/enableServiceLinks
+        value: false

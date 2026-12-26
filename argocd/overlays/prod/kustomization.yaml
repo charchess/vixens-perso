@@ -21,6 +21,7 @@ resources:
   - apps/mail.yaml
   - apps/headlamp.yaml
   - apps/dashy.yaml
+  - apps/homarr.yaml
   - apps/radar.yaml
   - apps/renovate.yaml
   - apps/trilium.yaml

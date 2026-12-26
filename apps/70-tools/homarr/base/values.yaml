@@ -61,6 +61,8 @@ securityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: false
   capabilities:
+    # Nginx ownership setup requires this during the image bootstrap.
+    add: ["CHOWN"]
     drop: ["ALL"]
 rbac:
   enabled: false

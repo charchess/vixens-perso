@@ -7,6 +7,8 @@ metadata:
     app.kubernetes.io/name: dashy
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    external-dns.alpha.kubernetes.io/public: "true"
+    external-dns.alpha.kubernetes.io/target: truxonline.com
     traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
     # Dashy owns the interactive OIDC/PKCE exchange through its dedicated
     # public client. Do not layer ForwardAuth here: two independent Authentik

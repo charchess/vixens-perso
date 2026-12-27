@@ -82,13 +82,21 @@ machine-learning:
   enabled: true
   controllers:
     main:
+      # buffalo_l loads detection and recognition ONNX models concurrently.
+      # SB-large is the canonical Kyverno contract: 1Gi request / 4Gi limit.
+      pod:
+        labels:
+          vixens.io/sizing.main: SB-large
       containers:
         main:
+          # Kyverno sizing-v2-mutate is authoritative at admission. Keep this
+          # declared intent aligned with the SB-large contract for chart clarity.
           resources:
             requests:
-              cpu: 500m
+              cpu: 100m
               memory: 1Gi
             limits:
+              cpu: 1000m
               memory: 4Gi
   persistence:
     cache:

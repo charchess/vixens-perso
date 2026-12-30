@@ -70,10 +70,18 @@ metadata:
   name: netbird-router
 spec:
   template:
+    metadata:
+      labels:
+        vixens.io/sizing.router: B-small
     spec:
       containers:
         - name: router
           env:
+            # Forward VPN traffic via local sockets for Cilium socket LB.
+            - name: NB_WG_KERNEL_DISABLED
+              value: "true"
+            - name: NB_FORCE_USERSPACE_FIREWALL
+              value: "true"
             - name: NB_MANAGEMENT_URL
               value: https://netbird-api.truxonline.com
 ---

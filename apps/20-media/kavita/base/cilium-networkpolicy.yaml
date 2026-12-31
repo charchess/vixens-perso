@@ -21,3 +21,13 @@ spec:
     # First-run Kavita migrations retrieve upstream maintained email templates.
     - toEntities:
         - world
+    # OIDC discovery, token exchange and JWKS via the internal Traefik VIP.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: traefik
+            app.kubernetes.io/name: traefik
+            app.kubernetes.io/instance: traefik-traefik
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

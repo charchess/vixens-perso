@@ -23,7 +23,7 @@ appVersion: v4.0.0
 dependencies:
 - name: common
   repository: https://bjw-s-labs.github.io/helm-charts
-  version: 5.4.0
+  version: 5.5.2
 description: A chart to power Immich (immich.app) running on kubernetes
 home: https://immich.app/
 icon: https://raw.githubusercontent.com/immich-app/immich/main/design/immich-logo.svg
